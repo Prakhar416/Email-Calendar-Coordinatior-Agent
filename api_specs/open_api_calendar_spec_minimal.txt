@@ -1,0 +1,238 @@
+openapi: 3.0.0
+info:
+  title: Google Calendar API (Minimal)
+  version: v3
+  description: Minimal Calendar API with events and reminders
+servers:
+  - url: https://www.googleapis.com/calendar/v3
+paths:
+  /calendars/{calendarId}/events:
+    post:
+      operationId: calendar_events_insert
+      summary: Creates an event with optional reminders
+      parameters:
+        - name: calendarId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Calendar identifier. Use 'primary' for the primary calendar.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                summary:
+                  type: string
+                  description: Title of the event
+                start:
+                  type: object
+                  description: Start time of the event
+                  properties:
+                    dateTime:
+                      type: string
+                      format: date-time
+                      description: Start time in ISO 8601 format
+                    timeZone:
+                      type: string
+                      description: Time zone (e.g., Asia/Kolkata)
+                  required:
+                    - dateTime
+                end:
+                  type: object
+                  description: End time of the event
+                  properties:
+                    dateTime:
+                      type: string
+                      format: date-time
+                      description: End time in ISO 8601 format
+                    timeZone:
+                      type: string
+                      description: Time zone (e.g., Asia/Kolkata)
+                  required:
+                    - dateTime
+                attendees:
+                  type: array
+                  description: List of attendees
+                  items:
+                    type: object
+                    properties:
+                      email:
+                        type: string
+                        description: Email address of attendee
+                    required:
+                      - email
+                description:
+                  type: string
+                  description: Event description
+                location:
+                  type: string
+                  description: Event location
+                reminders:
+                  type: object
+                  description: Reminders for the event
+                  properties:
+                    useDefault:
+                      type: boolean
+                      description: Use default reminders
+                    overrides:
+                      type: array
+                      description: Custom reminder overrides
+                      items:
+                        type: object
+                        properties:
+                          method:
+                            type: string
+                            enum: [email, popup]
+                            description: Reminder method
+                          minutes:
+                            type: integer
+                            description: Minutes before event to trigger reminder
+                        required:
+                          - method
+                          - minutes
+              required:
+                - summary
+                - start
+                - end
+      responses:
+        '200':
+          description: Event created successfully
+    get:
+      operationId: calendar_events_list
+      summary: Returns events on the specified calendar
+      parameters:
+        - name: calendarId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Calendar identifier
+        - name: timeMin
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Lower bound for event start time
+        - name: timeMax
+          in: query
+          schema:
+            type: string
+            format: date-time
+          description: Upper bound for event start time
+        - name: maxResults
+          in: query
+          schema:
+            type: integer
+          description: Maximum number of events returned
+      responses:
+        '200':
+          description: List of events
+  /calendars/{calendarId}/events/{eventId}:
+    get:
+      operationId: calendar_events_get
+      summary: Returns an event
+      parameters:
+        - name: calendarId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Calendar identifier
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Event identifier
+      responses:
+        '200':
+          description: Event details
+    put:
+      operationId: calendar_events_update
+      summary: Updates an event
+      parameters:
+        - name: calendarId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Calendar identifier
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Event identifier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                summary:
+                  type: string
+                start:
+                  type: object
+                end:
+                  type: object
+                attendees:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      email:
+                        type: string
+                reminders:
+                  type: object
+                  properties:
+                    useDefault:
+                      type: boolean
+                    overrides:
+                      type: array
+                      items:
+                        type: object
+                        properties:
+                          method:
+                            type: string
+                            enum: [email, popup]
+                          minutes:
+                            type: integer
+      responses:
+        '200':
+          description: Event updated
+    delete:
+      operationId: calendar_events_delete
+      summary: Deletes an event
+      parameters:
+        - name: calendarId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Calendar identifier
+        - name: eventId
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Event identifier
+      responses:
+        '204':
+          description: Event deleted
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://accounts.google.com/o/oauth2/auth
+          tokenUrl: https://oauth2.googleapis.com/token
+          scopes:
+            https://www.googleapis.com/auth/calendar: Calendar access
+security:
+  - oauth2:
+      - https://www.googleapis.com/auth/calendar

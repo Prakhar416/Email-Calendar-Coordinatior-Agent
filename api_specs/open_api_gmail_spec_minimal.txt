@@ -1,0 +1,162 @@
+openapi: 3.0.0
+info:
+  title: Gmail API (Minimal)
+  version: v1
+  description: Minimal Gmail API for profile, sending, drafts, and modifying messages
+
+servers:
+  - url: https://gmail.googleapis.com/gmail/v1
+
+paths:
+  /users/{userId}/profile:
+    get:
+      operationId: gmail_users_get_Profile
+      summary: Get user profile
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: string
+          required: true
+          description: User's email address. Use 'me' for authenticated user.
+      responses:
+        '200':
+          description: User profile information
+
+  /users/{userId}/messages/send:
+    post:
+      operationId: gmail_users_message_send
+      summary: Send email message
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: string
+          required: true
+          description: User's email address. Use 'me' for authenticated user.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                raw:
+                  type: string
+                  description: Base64url encoded email message in RFC 2822 format
+              required:
+                - raw
+      responses:
+        '200':
+          description: Email sent successfully
+
+  /users/{userId}/drafts:
+    post:
+      operationId: gmail_users_drafts_create
+      summary: Create draft email
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: string
+          required: true
+          description: User's email address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                message:
+                  type: object
+                  properties:
+                    raw:
+                      type: string
+                      description: Base64url encoded message
+              required:
+                - message
+      responses:
+        '200':
+          description: Draft created
+
+  /users/{userId}/drafts/send:
+    post:
+      operationId: gmail_users_drafts_send
+      summary: Send draft email
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: string
+          required: true
+          description: User's email address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                  description: Draft ID to send
+              required:
+                - id
+      responses:
+        '200':
+          description: Draft sent
+
+  /users/{userId}/messages/{id}/modify:
+    post:
+      operationId: gmail_users_messages_modify
+      summary: Modify message (e.g., labels)
+      parameters:
+        - in: path
+          name: userId
+          schema:
+            type: string
+          required: true
+          description: User's email address
+        - in: path
+          name: id
+          schema:
+            type: string
+          required: true
+          description: Message ID to modify
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                addLabelIds:
+                  type: array
+                  items:
+                    type: string
+                  description: Labels to add
+                removeLabelIds:
+                  type: array
+                  items:
+                    type: string
+                  description: Labels to remove
+      responses:
+        '200':
+          description: Message modified
+
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://accounts.google.com/o/oauth2/auth
+          tokenUrl: https://oauth2.googleapis.com/token
+          scopes:
+            https://www.googleapis.com/auth/gmail.send: Send emails
+            https://www.googleapis.com/auth/gmail.modify: 
+
+security:
+  - oauth2:
+      - https://www.googleapis.com/auth/gmail.send
